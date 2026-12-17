@@ -27,12 +27,14 @@ gcc -m32 -c boot.s
 gcc -m32 -std=gnu99 -ffreestanding -O2 -Wall -Wextra -fno-pie -fno-stack-protector -c kernel.c
 
 # Step 3: link everything into the final kernel image.
-#   -no-pie         produce a normal fixed-address executable
-#   -T linker.ld    use our own linker script instead of the default one
-#   -nostdlib       do not link the C library or the normal program startup
-#                   code; boot.s provides our startup code (_start)
-#   -o kernel.bin   name of the output file
-gcc -m32 -no-pie -T linker.ld -ffreestanding -nostdlib -o kernel.bin boot.o kernel.o
+#   -no-pie             produce a normal fixed-address executable
+#   -T linker.ld        use our own linker script instead of the default one
+#   -nostdlib           do not link the C library or the normal program startup
+#                       code; boot.s provides our startup code (_start)
+#   -Wl,-z,noexecstack  mark the stack non-executable (avoids a linker warning
+#                       on distros whose gcc does not pass this by default)
+#   -o kernel.bin       name of the output file
+gcc -m32 -no-pie -T linker.ld -ffreestanding -nostdlib -Wl,-z,noexecstack -o kernel.bin boot.o kernel.o
 
 # Clean up the intermediate object files.
-rm *.o
+rm -f boot.o kernel.o

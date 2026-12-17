@@ -108,7 +108,7 @@ uint8_t make_color(enum vga_color fg, enum vga_color bg) {
  * Example: 'A' (0x41) in light grey on black (0x07)  ->  0x0741
  */
 uint16_t make_vgaentry(char c, uint8_t color) {
-	uint16_t c16 = c;
+	uint16_t c16 = (unsigned char) c;
 	uint16_t color16 = color;
 	return c16 | color16 << 8;
 }
@@ -136,7 +136,7 @@ static const size_t VGA_HEIGHT = 25;
 size_t terminal_row;         /* current cursor row    (0 .. 24) */
 size_t terminal_column;      /* current cursor column (0 .. 79) */
 uint8_t terminal_color;      /* color used for new characters   */
-uint16_t* terminal_buffer;   /* pointer to the video memory     */
+volatile uint16_t* terminal_buffer; /* pointer to the video memory     */
 
 /*
  * Prepare the screen: reset the cursor, pick a default color and clear
@@ -157,7 +157,7 @@ void terminal_initialize() {
 	 * a segmentation fault, because user programs are not allowed to
 	 * access hardware directly. Only the kernel can do this.
 	 */
-	terminal_buffer = (uint16_t*) 0xB8000;
+	terminal_buffer = (volatile uint16_t*) 0xB8000;
 
 	/*
 	 * The screen is a 2D grid, but memory is a 1D list of cells stored
