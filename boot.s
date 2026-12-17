@@ -40,6 +40,7 @@
 # On x86 the stack grows DOWNWARDS (from high addresses to low addresses), so
 # the stack pointer starts at stack_top.
 .section .bootstrap_stack, "aw", @nobits
+.align 16
 stack_bottom:
 .skip 16384 # 16 KiB
 stack_top:

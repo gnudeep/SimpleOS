@@ -39,19 +39,19 @@ SECTIONS
 	{
 		*(.multiboot)
 
-		*(.text)
+		*(.text*)
 	}
 
 	/* Read-only data. */
 	.rodata BLOCK(4K) : ALIGN(4K)
 	{
-		*(.rodata)
+		*(.rodata*)
 	}
 
 	/* Read-write data (initialized) */
 	.data BLOCK(4K) : ALIGN(4K)
 	{
-		*(.data)
+		*(.data*)
 	}
 
 	/* Read-write data (uninitialized) and stack. Our 16 KiB stack from
@@ -59,7 +59,7 @@ SECTIONS
 	.bss BLOCK(4K) : ALIGN(4K)
 	{
 		*(COMMON)
-		*(.bss)
+		*(.bss*)
 		*(.bootstrap_stack)
 	}
 
