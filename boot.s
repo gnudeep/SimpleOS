@@ -1,3 +1,17 @@
+# boot.s - The first code of SimpleOS that runs after the bootloader.
+#
+# This file is written in x86 assembly (GNU "AT&T" syntax: the source comes
+# first and the destination second, and registers start with '%').
+# It does three jobs that C cannot do by itself:
+#   1. Put a "Multiboot header" in the kernel file so the bootloader
+#      recognizes it as a kernel.
+#   2. Reserve memory for a stack and point the CPU's stack register at it.
+#      C code needs a stack for local variables and function calls.
+#   3. Call kernel_main() in kernel.c, and halt the CPU if it returns.
+#
+# A "section" (.section ...) groups code or data. linker.ld decides where
+# each section ends up in memory.
+
 # Declare constants used for creating a multiboot header.
 .set ALIGN,    1<<0             # align loaded modules on page boundaries
 .set MEMINFO,  1<<1             # provide memory map
@@ -20,6 +34,11 @@
 # cause massive harm. Instead, we'll provide our own stack. We will allocate
 # room for a small temporary stack by creating a symbol at the bottom of it,
 # then allocating 16384 bytes for it, and finally creating a symbol at the top.
+#
+# "aw" means the section is Allocated in memory and Writable. @nobits means it
+# takes no space in kernel.bin: it is just reserved memory, like .bss.
+# On x86 the stack grows DOWNWARDS (from high addresses to low addresses), so
+# the stack pointer starts at stack_top.
 .section .bootstrap_stack, "aw", @nobits
 stack_bottom:
 .skip 16384 # 16 KiB
@@ -54,6 +73,7 @@ _start:
 
 	# To set up a stack, we simply set the esp register to point to the top of
 	# our stack (as it grows downwards).
+	# (movl = "move a 32-bit value": copy the address stack_top into %esp.)
 	movl	$stack_top, %esp
 
 	# We are now ready to actually execute C code. We cannot embed that in an
