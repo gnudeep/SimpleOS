@@ -39,6 +39,9 @@ Tested on Ubuntu 14.10 64bit
 
 ## How SimpleOS works
 
+> For linkers vs. loaders, and how booting works on real hardware
+> (BIOS, GRUB, UEFI), see **[BOOTING.md](BOOTING.md)**.
+
 ### The source files
 
 | File        | Language   | What it does                                                         |
