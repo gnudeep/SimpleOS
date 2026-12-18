@@ -14,6 +14,9 @@ Hello, kernel World!
 ## Prerequisites
 
 - `gcc` (x86/x86_64 Linux)
+  - On a non-x86 host (e.g. Ubuntu on ARM / Apple Silicon), install an x86
+    cross-compiler instead; `build.sh` picks it up automatically:
+    `sudo apt install gcc-i686-linux-gnu binutils-i686-linux-gnu`
 - `qemu-system-i386` (e.g. `qemu-system-x86` package on Ubuntu/Debian)
 
 ## How to build the source
