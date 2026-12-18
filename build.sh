@@ -16,18 +16,35 @@ set -e
 #     that machine's own CPU, so we need an x86 cross-compiler instead:
 #       sudo apt install gcc-i686-linux-gnu binutils-i686-linux-gnu
 #   You can also force one yourself:  CC=my-gcc ./build.sh
-if [ -z "$CC" ]; then
-    case "$(uname -m)" in
-        x86_64|i?86) CC=gcc ;;
-        *)           CC=i686-linux-gnu-gcc ;;
+#
+# We check what CPU the compiler *targets* (gcc -dumpmachine), not just the
+# host, so a CC=gcc left over in your environment on an ARM machine does not
+# silently pick the wrong compiler.
+targets_x86() {
+    case "$("$1" -dumpmachine 2>/dev/null)" in
+        x86_64-*|i?86-*) return 0 ;;
+        *)               return 1 ;;
     esac
+}
+
+if [ -z "$CC" ] || ! targets_x86 "$CC"; then
+    if [ -n "$CC" ]; then
+        echo "note: CC='$CC' does not target x86, ignoring it." >&2
+    fi
+    if targets_x86 gcc; then
+        CC=gcc
+    else
+        CC=i686-linux-gnu-gcc
+    fi
 fi
+
 if ! command -v "$CC" >/dev/null 2>&1; then
-    echo "error: compiler '$CC' not found." >&2
-    echo "On a non-x86 host install it with:" >&2
+    echo "error: no compiler for 32-bit x86 found (gcc on this machine targets" >&2
+    echo "'$(gcc -dumpmachine 2>/dev/null)'). Install the x86 cross-compiler:" >&2
     echo "  sudo apt install gcc-i686-linux-gnu binutils-i686-linux-gnu" >&2
     exit 1
 fi
+echo "Using compiler: $CC ($("$CC" -dumpmachine))"
 
 # Step 1: assemble the boot code.
 #   -m32  produce 32-bit x86 code (the CPU starts our kernel in 32-bit mode)
